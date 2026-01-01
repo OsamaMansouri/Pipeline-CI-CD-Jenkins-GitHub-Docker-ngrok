@@ -1,0 +1,44 @@
+pipeline {
+    agent any
+    
+    tools {
+        maven 'Maven-3.9.5'
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout([$class: 'GitSCM', 
+                    branches: [[name: 'main']], 
+                    userRemoteConfigs: [[url: 'https://github.com/OsamaMansouri/Pipeline-CI-CD-Jenkins-GitHub-Docker-ngrok.git']]
+                ])
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                dir('POV-JAVA') {
+                    bat 'mvn clean install'
+                }
+            }
+        }
+        
+        stage('Create Docker Image') {
+            steps {
+                dir('POV-JAVA') {
+                    bat 'docker build -t lachgar/pos .'
+                }
+            }
+        }
+    }
+    
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed!'
+        }
+    }
+}
+
